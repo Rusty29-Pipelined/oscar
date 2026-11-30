@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 import streamlit as st
 from oscar.models import Candle
 from oscar import retest
+from oscar.fno import fetch_nifty_index, fetch_chain, plan as fno_plan, backtest_index
 from oscar.sources import kite_equity_instruments, kite_candles, kite_login_url, kite_exchange_request_token
 
 st.set_page_config(page_title="OSCAR · Research desk", page_icon="◈", layout="wide")
@@ -86,7 +87,8 @@ def fetch_all(symbols, instruments, days, label, handle):
 
 
 def csv_bytes(rows):
-    out = io.StringIO(); writer = csv.DictWriter(out, fieldnames=list(rows[0]))
+    fields = list(dict.fromkeys(key for row in rows for key in row))
+    out = io.StringIO(); writer = csv.DictWriter(out, fieldnames=fields)
     writer.writeheader(); writer.writerows(rows)
     return out.getvalue()
 
@@ -120,7 +122,7 @@ elif session.get("login_at"):
 else:
     status_col.info("Not logged in. Click Login with Kite (the login resets when the server restarts or sleeps).")
 
-scan_tab, backtest_tab = st.tabs(["Scan", "Backtest"])
+scan_tab, backtest_tab, fno_tab = st.tabs(["Scan", "Backtest", "NIFTY F&O research"])
 
 with scan_tab:
     limit = st.number_input("Stocks to scan (0 = all NSE stocks, ~15 min)", min_value=0, max_value=3000, value=0, step=100)
@@ -232,3 +234,48 @@ with backtest_tab:
         if result["skipped"]:
             with st.expander(f"Skipped for data problems · {len(result['skipped'])}"):
                 st.write("\n".join(result["skipped"]))
+
+
+with fno_tab:
+    st.subheader("NIFTY F&O research")
+    st.warning("Research gate failed: the first real option-premium backtest was negative. This is a read-only experimental planner, not a live trade recommendation. No orders are placed.")
+    capital = st.number_input("F&O capital (₹)", min_value=1000, value=75000, step=5000, key="fno_capital")
+    risk_pct = st.slider("Maximum planned loss (% of capital)", 0.1, 2.0, 0.5, 0.1, key="fno_risk")
+    goal = st.number_input("Minimum indicative Target 1 gain (₹)", min_value=0, value=1500, step=500, key="fno_goal")
+    st.caption(f"At 1.5× risk, the maximum gross Target 1 gain under this risk limit is ₹{1.5 * capital * risk_pct / 100:,.0f}, before costs. No daily income is guaranteed.")
+    if st.button("Check experimental setup", key="fno_check"):
+        try:
+            require_kite()
+            now = datetime.now(IST)
+            if st.session_state.get("fno_plan_date") == now.date().isoformat():
+                st.info("Today's experimental setup is already shown below. Quotes may now be stale.")
+            elif not (now.replace(hour=9, minute=30) <= now <= now.replace(hour=14, minute=30)):
+                st.session_state["fno_result"] = {"status": "NO TRADE", "reason": "Entry window is 09:30–14:30 IST"}
+            else:
+                spot, bars = fetch_nifty_index(now)
+                chain = fetch_chain(spot, now)
+                result = fno_plan(bars, chain, spot, now, float(capital), float(risk_pct), min_target_profit=float(goal))
+                st.session_state["fno_result"] = result
+                if result["status"] == "PLAN":
+                    st.session_state["fno_plan_date"] = now.date().isoformat()
+            st.session_state["fno_checked_at"] = now.strftime("%Y-%m-%d %H:%M:%S IST")
+        except Exception as exc:
+            st.error(f"F&O data unavailable: {exc}")
+    if "fno_result" in st.session_state:
+        result = st.session_state["fno_result"]
+        st.caption("Checked " + st.session_state.get("fno_checked_at", ""))
+        if result["status"] == "NO TRADE":
+            st.warning("NO TRADE · " + result["reason"])
+        else:
+            st.info(f"Experimental {result['direction']} setup · {result['contract']} · {result['lots']} lot(s) · research only")
+            st.dataframe([result], use_container_width=True, hide_index=True)
+            st.caption("Targets are scenarios, not a profit forecast. Recheck the live quote and spread. This research version is not cleared for live orders.")
+    st.markdown("### Historical option-premium backtest")
+    st.caption("Public 1-minute data, 2 Feb–28 Apr 2026; 57 trading days. Historical bid/ask is unavailable. Adverse 0.5% slippage each side and ₹40 round-trip brokerage modeled; other charges excluded.")
+    st.dataframe([
+        {"Capital": "₹75,000", "Risk limit": "0.5%", "Trades": 0, "Net simulated P&L": "₹0"},
+        {"Capital": "₹75,000", "Risk limit": "2.0%", "Trades": 13, "Net simulated P&L": "−₹3,648.33"},
+        {"Capital": "₹1,00,000", "Risk limit": "0.5%", "Trades": 0, "Net simulated P&L": "₹0"},
+        {"Capital": "₹1,00,000", "Risk limit": "2.0%", "Trades": 15, "Net simulated P&L": "−₹3,273.24"},
+    ], use_container_width=True, hide_index=True)
+    st.caption("The tested setup did not achieve the ₹1,500 daily target. Results do not justify live trading. Full methodology and trade ledger are in the source repository's FNO_BACKTEST_REPORT.md.")

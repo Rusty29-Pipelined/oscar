@@ -1,0 +1,22 @@
+{
+  "capital": 100000.0,
+  "risk_pct": 0.5,
+  "lot_size": 65,
+  "min_target_profit": 1500,
+  "slip_pct_each_side": 0.5,
+  "brokerage_round_trip": 40,
+  "period": "2026-02-02 to 2026-04-28",
+  "trading_days": 57,
+  "counts": {
+    "signals": 52,
+    "missing_chain": 1,
+    "missing_entry_bar": 0,
+    "illiquid": 0,
+    "risk_too_small": 51,
+    "filled": 0
+  },
+  "net_pnl_rupees": 0,
+  "win_rate_pct": null,
+  "max_drawdown_rupees": 0.0,
+  "data_scope": "public 1-minute OHLCV/OI; no historical bid/ask; incomplete option coverage"
+}

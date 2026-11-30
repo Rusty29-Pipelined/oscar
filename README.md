@@ -83,3 +83,16 @@ PYTHONPATH=. python3 -m oscar.cli alerts --scan reports/scan.csv
 ## Important limitation
 
 The P-1 core does not download data or place orders. Data adapters for NSE and Upstox plug into the normalized CSV contract next. Backtesting consumes the same signal/level contract so scanner and backtester do not silently diverge.
+# NIFTY F&O research status
+
+The live app includes a read-only NIFTY F&O research tab. It assembles a
+near-the-money option chain from Kite NFO instruments and quotes, checks
+freshness, liquidity, spread, lot size and planned loss, and shows one
+experimental setup per browser session per day or an explicit **NO TRADE**.
+It never places orders.
+
+The first real option-premium backtest **failed**: see
+`FNO_BACKTEST_REPORT.md` and the accompanying machine-readable summaries and
+trade ledgers. The planner is not approved for live trading or a daily-income
+claim. The historical backtest uses a CC-BY-NC-4.0 public dataset and does not
+redistribute its raw data.

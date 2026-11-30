@@ -30,7 +30,7 @@ def run(spot_path, option_dir, capital=75000, risk_pct=0.5, lot_size=65,
         {"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
     bars = [{"date": t.isoformat(), **{k: float(r[k]) for k in ("open", "high", "low", "close")}}
             for t, r in five.iterrows() if 9 <= t.hour <= 15 and
-            (strategy != "gap_orb" or
+            (strategy not in {"gap_orb", "first5"} or
              (t.hour > 9 or t.hour == 9 and t.minute >= 15) and
              (t.hour < 15 or t.hour == 15 and t.minute <= 25))]
     options = pd.concat([pd.read_parquet(p) for p in sorted(Path(option_dir).glob("*.parquet"))],
@@ -178,7 +178,7 @@ def main():
     parser.add_argument("--start", default="2026-02-02")
     parser.add_argument("--end", default="2026-04-28")
     parser.add_argument("--min-target-profit", type=float, default=1500)
-    parser.add_argument("--strategy", choices=["breakout", "macd_adx", "squeeze", "gap_orb"], default="breakout")
+    parser.add_argument("--strategy", choices=["breakout", "macd_adx", "squeeze", "gap_orb", "first5"], default="breakout")
     args = parser.parse_args()
     trades, summary = run(args.spot, args.options, args.capital, args.risk_pct,
                           start=args.start, end=args.end,

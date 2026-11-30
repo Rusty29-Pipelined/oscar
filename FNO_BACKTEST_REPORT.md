@@ -63,4 +63,17 @@ The sample is small and loses money in both periods. This setup fails the live-t
 
 Other published ideas such as gap-fill reversals, VWAP, candlestick patterns, and option-chain OI changes require separate prespecified rules and reliable historical data. OSCAR does not treat a list of indicators or an unverified trader claim as a validated strategy.
 
+## Specific trader-published and community playbooks reviewed
+
+I separately checked [Quantsapp's first-five-minute NIFTY option-buying strategy](https://www.quantsapp.com/backtesting/strategies/first-5min-candle-break-option-buy), a [YouTube NIFTY ORB backtest by Groww](https://www.youtube.com/watch?v=A0PszCOfm5s), a [Reddit trader's NIFTY gap-and-go/Williams account](https://www.reddit.com/r/IndiaAlgoTrading/comments/1xebjqi/i_promised_to_share_algo_strategy_backtested_on/), and a [Reddit SPY 0DTE long-option ORB](https://www.reddit.com/r/options/comments/1rkx5vr/0dte_opening_range_breakout_strategy_on_spy_full/). These are **published claims**, not independently verified trading records. The Reddit NIFTY trader reports that gap-and-go alone averaged a small loss in 2026 while a separate Williams back-up contributed most of that year's gain; copying the gap rule alone would misrepresent the claimed system. The SPY rules use another market and expiry regime. Quantsapp's displayed first-five-minute NIFTY result is **before costs**.
+
+OSCAR added `first5` as a **testable adaptation**, not an exact Quantsapp replication: it uses NIFTY spot five-minute completed-bar closes instead of futures ticks, buys the nearest affordable OTM weekly CE or PE rather than an ATM contract, and uses the existing 20% premium stop / 30% premium target rather than a 30/60-point underlying stop/target. First close outside the 09:15–09:20 range is the only signal, with at most one attempt per day. These execution differences matter and the published result cannot be transferred to this version.
+
+| Period | Trading days | Signals | Filled trades | Net simulated P&L | Win rate |
+|---|---:|---:|---:|---:|---:|
+| Jan–Apr 2026 | 80 | 80 | 17 | **−₹295.47** | 41.2% |
+| May–9 Jun 2026 | 21 | 20 | 10 | **−₹10,789.32** | 10.0% |
+
+This test is also research-only and fails the later-period gate. No claim of a "proven" winning setup is warranted from a video, post, or backtest headline. Reproducing the Reddit trader's combined gap/Williams strategy requires the full exact public specification and comparable historical option quotes; the available summary alone is insufficient. None of these sources authorizes a live signal in OSCAR.
+
 Machine-readable runs and trade ledgers are adjacent to this report. Reproduce with `python -m oscar.fno_historical --spot PATH --options DIR --out reports/run --capital 75000 --risk-pct 2`.

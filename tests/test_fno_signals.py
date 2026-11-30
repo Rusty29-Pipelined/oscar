@@ -27,6 +27,14 @@ class StrategyFilterTests(unittest.TestCase):
         self.assertEqual(signal(bars, "gap_orb")["side"], "CE")
         self.assertIsNone(signal(bars[:-1], "gap_orb")["side"])
 
+    def test_first_five_minute_signal_waits_for_next_completed_bar(self):
+        opening = {"date": "2026-01-06T09:15:00+05:30", "open": 26000,
+                   "high": 26020, "low": 25980, "close": 26010}
+        breakout = {"date": "2026-01-06T09:20:00+05:30", "open": 26010,
+                    "high": 26040, "low": 26005, "close": 26030}
+        self.assertIsNone(signal([opening], "first5")["side"])
+        self.assertEqual(signal([opening, breakout], "first5")["side"], "CE")
+
 
 if __name__ == "__main__":
     unittest.main()

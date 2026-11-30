@@ -12,10 +12,12 @@ from .fno import signal as base_breakout
 
 
 def signal(candles, strategy="breakout"):
-    if strategy not in {"breakout", "macd_adx", "squeeze", "gap_orb"}:
+    if strategy not in {"breakout", "macd_adx", "squeeze", "gap_orb", "first5"}:
         raise ValueError("Unknown option-buying strategy")
     if strategy == "gap_orb":
         return gap_orb(candles)
+    if strategy == "first5":
+        return first5(candles)
     setup = base_breakout(candles)
     if strategy == "breakout" or not setup.get("side"):
         return setup
@@ -78,6 +80,37 @@ def gap_orb(candles):
     risk = direction * (close - stop)
     if risk <= 0 or risk > .0075 * close:
         return {"side": None, "reason": "Opening-range stop too wide"}
+    return {"side": side, "entry": close, "stop": stop,
+            "target_1": close + direction * 1.5 * risk,
+            "target_2": close + direction * 2 * risk,
+            "risk_points": risk, "signal_time": last["date"]}
+
+
+def first5(candles):
+    """First completed five-minute NIFTY spot bar break, one signal per day upstream."""
+    if len(candles) < 2:
+        return {"side": None, "reason": "Need opening and signal bars"}
+    day = str(candles[-1]["date"])[:10]
+    today = [c for c in candles if str(c["date"])[:10] == day]
+    if len(today) < 2:
+        return {"side": None, "reason": "Opening bar incomplete"}
+    opening = today[0]
+    first_stamp = datetime.fromisoformat(str(opening["date"]).replace("Z", "+00:00"))
+    if first_stamp.hour != 9 or first_stamp.minute != 15:
+        return {"side": None, "reason": "09:15 opening bar unavailable"}
+    last = candles[-1]
+    stamp = datetime.fromisoformat(str(last["date"]).replace("Z", "+00:00"))
+    if (stamp.hour, stamp.minute) > (14, 25):
+        return {"side": None, "reason": "Past last entry"}
+    close = float(last["close"])
+    upper, lower = float(opening["high"]), float(opening["low"])
+    if close > upper:
+        side, stop, direction = "CE", lower, 1
+    elif close < lower:
+        side, stop, direction = "PE", upper, -1
+    else:
+        return {"side": None, "reason": "No first-five-minute range break"}
+    risk = direction * (close - stop)
     return {"side": side, "entry": close, "stop": stop,
             "target_1": close + direction * 1.5 * risk,
             "target_2": close + direction * 2 * risk,

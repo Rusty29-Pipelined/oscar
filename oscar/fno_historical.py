@@ -12,12 +12,13 @@ import json
 import math
 from pathlib import Path
 
-from .fno import signal
+from .fno_signals import signal
 
 
 def run(spot_path, option_dir, capital=75000, risk_pct=0.5, lot_size=65,
         slip_pct=0.5, brokerage_round_trip=40,
-        start="2026-02-02", end="2026-04-28", min_target_profit=1500):
+        start="2026-02-02", end="2026-04-28", min_target_profit=1500,
+        strategy="breakout"):
     import pandas as pd
 
     spot = pd.read_parquet(spot_path)
@@ -53,7 +54,7 @@ def run(spot_path, option_dir, capital=75000, risk_pct=0.5, lot_size=65,
             continue
         if stamp.hour == 14 and stamp.minute > 25:
             continue
-        setup = signal(bars[:i + 1])
+        setup = signal(bars[:i + 1], strategy=strategy)
         if not setup["side"]:
             continue
         used_days.add(day)
@@ -143,7 +144,7 @@ def run(spot_path, option_dir, capital=75000, risk_pct=0.5, lot_size=65,
         equity += value
         peak = max(peak, equity)
         drawdown = min(drawdown, equity - peak)
-    return trades, {"capital": capital, "risk_pct": risk_pct, "lot_size": lot_size,
+    return trades, {"strategy": strategy, "capital": capital, "risk_pct": risk_pct, "lot_size": lot_size,
                     "min_target_profit": min_target_profit,
                     "slip_pct_each_side": slip_pct, "brokerage_round_trip": brokerage_round_trip,
                     "period": f"{start} to {end}", "trading_days": len(set(spot.index.date)),
@@ -163,10 +164,12 @@ def main():
     parser.add_argument("--start", default="2026-02-02")
     parser.add_argument("--end", default="2026-04-28")
     parser.add_argument("--min-target-profit", type=float, default=1500)
+    parser.add_argument("--strategy", choices=["breakout", "macd_adx", "squeeze"], default="breakout")
     args = parser.parse_args()
     trades, summary = run(args.spot, args.options, args.capital, args.risk_pct,
                           start=args.start, end=args.end,
-                          min_target_profit=args.min_target_profit)
+                          min_target_profit=args.min_target_profit,
+                          strategy=args.strategy)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".json").write_text(json.dumps(summary, indent=2))

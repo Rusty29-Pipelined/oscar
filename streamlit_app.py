@@ -240,6 +240,7 @@ with fno_tab:
     st.subheader("NIFTY F&O research")
     st.warning("Research gate failed: the first real option-premium backtest was negative. This is a read-only experimental planner, not a live trade recommendation. No orders are placed.")
     capital = st.number_input("F&O capital (₹)", min_value=1000, value=75000, step=5000, key="fno_capital")
+    strategy = st.selectbox("Experimental option-buying rule", ["breakout", "macd_adx", "squeeze"], key="fno_strategy")
     risk_pct = st.slider("Maximum planned loss (% of capital)", 0.1, 2.0, 0.5, 0.1, key="fno_risk")
     goal = st.number_input("Minimum indicative Target 1 gain (₹)", min_value=0, value=1500, step=500, key="fno_goal")
     st.caption(f"At 1.5× risk, the maximum gross Target 1 gain under this risk limit is ₹{1.5 * capital * risk_pct / 100:,.0f}, before costs. No daily income is guaranteed.")
@@ -254,7 +255,7 @@ with fno_tab:
             else:
                 spot, bars = fetch_nifty_index(now)
                 chain = fetch_chain(spot, now)
-                result = fno_plan(bars, chain, spot, now, float(capital), float(risk_pct), min_target_profit=float(goal))
+                result = fno_plan(bars, chain, spot, now, float(capital), float(risk_pct), min_target_profit=float(goal), strategy=strategy)
                 st.session_state["fno_result"] = result
                 if result["status"] == "PLAN":
                     st.session_state["fno_plan_date"] = now.date().isoformat()
@@ -279,3 +280,11 @@ with fno_tab:
         {"Capital": "₹1,00,000", "Risk limit": "2.0%", "Trades": 15, "Net simulated P&L": "−₹3,273.24"},
     ], use_container_width=True, hide_index=True)
     st.caption("The tested setup did not achieve the ₹1,500 daily target. Results do not justify live trading. Full methodology and trade ledger are in the source repository's FNO_BACKTEST_REPORT.md.")
+    st.markdown("### Strategy research: option buying only")
+    st.caption("TA-Lib MACD/ADX and Bollinger squeeze filters were tested with the same option stop, target, sizing and cost assumptions. ₹75,000 capital; 2% planned risk limit; ₹1,500 minimum indicative Target 1 gain.")
+    st.dataframe([
+        {"Strategy": "Original breakout", "Jan–Apr 2026": "20 trades · −₹819", "May–Jun 2026": "8 trades · −₹10,258"},
+        {"Strategy": "MACD / ADX", "Jan–Apr 2026": "15 trades · +₹2,085", "May–Jun 2026": "4 trades · −₹5,843"},
+        {"Strategy": "Bollinger squeeze", "Jan–Apr 2026": "4 trades · −₹3,423", "May–Jun 2026": "2 trades · −₹1,452"},
+    ], use_container_width=True, hide_index=True)
+    st.warning("All three variants lost money in the later period. No version is cleared for live option buying.")

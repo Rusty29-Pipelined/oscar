@@ -1,0 +1,23 @@
+{
+  "strategy": "macd_adx",
+  "capital": 75000.0,
+  "risk_pct": 2.0,
+  "lot_size": 65,
+  "min_target_profit": 1500,
+  "slip_pct_each_side": 0.5,
+  "brokerage_round_trip": 40,
+  "period": "2026-05-01 to 2026-06-09",
+  "trading_days": 21,
+  "counts": {
+    "signals": 10,
+    "missing_chain": 2,
+    "missing_entry_bar": 0,
+    "illiquid": 0,
+    "risk_too_small": 4,
+    "filled": 4
+  },
+  "net_pnl_rupees": -5843.01,
+  "win_rate_pct": 0.0,
+  "max_drawdown_rupees": -5843.01,
+  "data_scope": "public 1-minute OHLCV/OI; no historical bid/ask; incomplete option coverage"
+}

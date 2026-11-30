@@ -1,0 +1,23 @@
+{
+  "strategy": "squeeze",
+  "capital": 75000.0,
+  "risk_pct": 2.0,
+  "lot_size": 65,
+  "min_target_profit": 1500,
+  "slip_pct_each_side": 0.5,
+  "brokerage_round_trip": 40,
+  "period": "2026-01-01 to 2026-04-28",
+  "trading_days": 78,
+  "counts": {
+    "signals": 12,
+    "missing_chain": 0,
+    "missing_entry_bar": 0,
+    "illiquid": 0,
+    "risk_too_small": 8,
+    "filled": 4
+  },
+  "net_pnl_rupees": -3422.94,
+  "win_rate_pct": 25.0,
+  "max_drawdown_rupees": -3422.94,
+  "data_scope": "public 1-minute OHLCV/OI; no historical bid/ask; incomplete option coverage"
+}

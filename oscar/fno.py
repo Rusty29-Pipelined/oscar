@@ -147,7 +147,8 @@ def signal(candles):
 
 
 def plan(candles, contracts, spot, now=None, capital=75000, max_risk_pct=0.5,
-         min_volume=10000, max_spread_pct=2.0, min_target_profit=0):
+         min_volume=10000, max_spread_pct=2.0, min_target_profit=0,
+         strategy="breakout"):
     """Return a single conditional plan or an explicit no-trade result."""
     now = now or datetime.now(IST)
     if now.tzinfo is None:
@@ -158,7 +159,11 @@ def plan(candles, contracts, spot, now=None, capital=75000, max_risk_pct=0.5,
         return {"status": "NO TRADE", "reason": "Invalid capital or risk limit"}
     if min_target_profit > 1.5 * capital * max_risk_pct / 100:
         return {"status": "NO TRADE", "reason": "Desired T1 gain exceeds 1.5× the allowed risk, before costs"}
-    setup = signal(candles)
+    if strategy == "breakout":
+        setup = signal(candles)
+    else:
+        from .fno_signals import signal as filtered_signal
+        setup = filtered_signal(candles, strategy)
     if not setup["side"]:
         return {"status": "NO TRADE", "reason": setup["reason"]}
     if abs(spot - setup["entry"]) / spot > 0.002:

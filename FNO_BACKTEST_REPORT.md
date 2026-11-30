@@ -29,4 +29,23 @@ The 0.5% setting cannot meet the ₹1,500 target under the 1.5R plan: its maximu
 
 Do not use this version for live option buying. Keep the planner read-only and label outputs experimental. Before a live recommendation, freeze improved rules *before* testing them on a separate unseen period, model full charges, independently cross-check sampled option candles and contract specifications, and paper trade prospective signals and actual fills. A larger dataset and a durable live quote archive are needed.
 
+## External strategy research and follow-up tests
+
+I reviewed the official [TA-Lib indicator project](https://github.com/TA-Lib/ta-lib-python), [Zerodha's Kite client](https://github.com/zerodha/pykiteconnect) and [Zerodha Varsity's options education](https://zerodha.com/varsity/chapter/summarizing-call-put-options/). TA-Lib is now an OSCAR dependency. Two additional **long-option-only** signal hypotheses are in `oscar/fno_signals.py`:
+
+- **MACD/ADX:** the original index breakout plus direction-aligned, rising MACD histogram and ADX at least 20.
+- **Bollinger squeeze:** the original breakout plus a prior low-width Bollinger band, an outside-band close, and direction-aligned, rising MACD histogram.
+
+The backtest runner uses the same 20% option-premium stop, 30% target, expiry, volume, OI, sizing, and cost assumptions for all three. Capital is ₹75,000, planned risk limit 2%, and minimum indicative Target 1 gain ₹1,500.
+
+| Strategy | Jan–Apr 2026 (78 days) | May–9 Jun 2026 (21 later days) |
+|---|---:|---:|
+| Original breakout | 20 trades, **−₹818.94** | 8 trades, **−₹10,257.89** |
+| MACD/ADX | 15 trades, **+₹2,084.66** | 4 trades, **−₹5,843.01** |
+| Bollinger squeeze | 4 trades, **−₹3,422.94** | 2 trades, **−₹1,452.41** |
+
+February–March alone was negative for all three variants. April was positive for two variants on only two to four trades. The later May–June period was negative for **all three**. The small positive Jan–Apr MACD/ADX total is not stable evidence of an edge. The public option files have gaps (two May–June signal days lacked a usable nearest-expiry chain), and no historical bid/ask; full statutory charges remain unmodeled. No strategy is approved for live trading.
+
+The `fno-research/` directory contains the JSON summaries and CSV trade ledgers for each strategy and period. `train` is February–March; `validate` is April; `janapr` and `mayjun` are the broader robustness periods.
+
 Machine-readable runs and trade ledgers are adjacent to this report. Reproduce with `python -m oscar.fno_historical --spot PATH --options DIR --out reports/run --capital 75000 --risk-pct 2`.

@@ -9,6 +9,7 @@ Status: prototype until a live Kite NFO session and deployment are verified.
 - [x] Report historical option P&L only when archived option quotes exist; otherwise label the backtest as underlying proxy.
 - [x] Verify tests and a representative local workflow: 24 unit tests pass; Streamlit AppTest renders F&O section with zero exceptions.
 - [x] Run a real NIFTY option-premium backtest using 13 public weekly expiry files. Results and limitations are in `reports/FNO_BACKTEST_REPORT.md`. It fails the profitability gate.
-- [ ] Verify the feature in the deployed OSCAR app before marking deployment-ready. Live Render app is a different code version.
+- [x] Verify the F&O research tab and negative backtest summary render in the deployed OSCAR app.
+- [ ] Verify the live NFO quote and index-candle path after Kite login. The Render restart cleared the in-memory session.
 
-Independent review: local research prototype only. The daily-plan limit is Streamlit session state, not durable across browser sessions or server restarts. The public historical option data provides actual premium OHLCV/OI but lacks bid/ask, so execution claims remain uncertain. The tested strategy has negative simulated returns; live trading is not approved.
+Independent review: deployed read-only research feature, not a trading-ready system. The daily-plan limit is Streamlit session state, not durable across browser sessions or server restarts. The public historical option data provides actual premium OHLCV/OI but lacks bid/ask, so execution claims remain uncertain. The tested strategy has negative simulated returns; live trading is not approved.

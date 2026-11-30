@@ -307,3 +307,11 @@ with fno_tab:
                                           "Drawdown ₹": result["max_drawdown_rupees"]})
     if research_rows:
         st.dataframe(research_rows, use_container_width=True, hide_index=True)
+    st.markdown("### Expanded research: profitable historical candidates")
+    st.caption("Selected from 72 exploratory trials, Jan–9 Jun 2026. ₹20,000 per separate account. These are adaptations; the first two share the same entry family. July 1–2 frozen check: one losing trade each. Paper research only.")
+    st.dataframe([
+        {"Candidate": "DD-style momentum A", "Stop / target": "15% / 15%", "Risk cap ₹": 1500, "Trades": 21, "Net win rate %": 71.43, "Simulated net ₹": 8094.24, "Drawdown ₹": 3139.06, "July check ₹": -1231.67},
+        {"Candidate": "DD-style momentum B", "Stop / target": "10% / 10%", "Risk cap ₹": 1000, "Trades": 21, "Net win rate %": 71.43, "Simulated net ₹": 4567.23, "Drawdown ₹": 1461.42, "July check ₹": -857.06},
+        {"Candidate": "EMA 9/21 crossover", "Stop / target": "15% / 30%", "Risk cap ₹": 1000, "Trades": 25, "Net win rate %": 44.0, "Simulated net ₹": 5184.03, "Drawdown ₹": 3767.57, "July check ₹": -966.51},
+    ], use_container_width=True, hide_index=True)
+    st.markdown("[Expanded rules, sources and all trials](https://github.com/Rusty29-Pipelined/oscar/blob/main/FNO_EXPANDED_REPORT.md)")

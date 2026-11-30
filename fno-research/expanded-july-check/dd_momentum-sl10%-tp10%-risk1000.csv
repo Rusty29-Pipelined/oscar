@@ -1,0 +1,2 @@
+day,entry_time,exit_time,side,strike,expiry,entry,stop,target,exit,planned_loss,reason,pnl_rupees,balance
+2026-07-02,2026-07-02 09:40:00+05:30,2026-07-02 09:54:00+05:30,CE,24200.0,2026-07-07,116.08,104.47,127.69,103.95,857.06,stop,-857.06,19142.94

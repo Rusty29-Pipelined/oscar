@@ -1,0 +1,128 @@
+[
+  {
+    "name": "dd_momentum-sl15%-tp15%-risk1500",
+    "rule": "dd_momentum",
+    "stop_pct": 15.0,
+    "target_pct": 15.0,
+    "risk_rupees": 1500,
+    "counts": {
+      "signals": 1,
+      "missing_chain": 0,
+      "no_contract_fits": 0
+    },
+    "early": {
+      "trades": 0,
+      "win_rate_pct": null,
+      "win_rate_95pct_interval": null,
+      "net_pnl_rupees": 0.0,
+      "return_on_initial_capital_pct": 0.0,
+      "profit_factor": null,
+      "max_drawdown_rupees": 0.0
+    },
+    "later": {
+      "trades": 0,
+      "win_rate_pct": null,
+      "win_rate_95pct_interval": null,
+      "net_pnl_rupees": 0.0,
+      "return_on_initial_capital_pct": 0.0,
+      "profit_factor": null,
+      "max_drawdown_rupees": 0.0
+    },
+    "all": {
+      "trades": 1,
+      "win_rate_pct": 0.0,
+      "win_rate_95pct_interval": [
+        0.0,
+        79.3
+      ],
+      "net_pnl_rupees": -1231.67,
+      "return_on_initial_capital_pct": -6.16,
+      "profit_factor": 0.0,
+      "max_drawdown_rupees": -1231.67
+    }
+  },
+  {
+    "name": "dd_momentum-sl10%-tp10%-risk1000",
+    "rule": "dd_momentum",
+    "stop_pct": 10.0,
+    "target_pct": 10.0,
+    "risk_rupees": 1000,
+    "counts": {
+      "signals": 1,
+      "missing_chain": 0,
+      "no_contract_fits": 0
+    },
+    "early": {
+      "trades": 0,
+      "win_rate_pct": null,
+      "win_rate_95pct_interval": null,
+      "net_pnl_rupees": 0.0,
+      "return_on_initial_capital_pct": 0.0,
+      "profit_factor": null,
+      "max_drawdown_rupees": 0.0
+    },
+    "later": {
+      "trades": 0,
+      "win_rate_pct": null,
+      "win_rate_95pct_interval": null,
+      "net_pnl_rupees": 0.0,
+      "return_on_initial_capital_pct": 0.0,
+      "profit_factor": null,
+      "max_drawdown_rupees": 0.0
+    },
+    "all": {
+      "trades": 1,
+      "win_rate_pct": 0.0,
+      "win_rate_95pct_interval": [
+        0.0,
+        79.3
+      ],
+      "net_pnl_rupees": -857.06,
+      "return_on_initial_capital_pct": -4.29,
+      "profit_factor": 0.0,
+      "max_drawdown_rupees": -857.06
+    }
+  },
+  {
+    "name": "ema9_21-sl15%-tp30%-risk1000",
+    "rule": "ema9_21",
+    "stop_pct": 15.0,
+    "target_pct": 30.0,
+    "risk_rupees": 1000,
+    "counts": {
+      "signals": 2,
+      "missing_chain": 0,
+      "no_contract_fits": 1
+    },
+    "early": {
+      "trades": 0,
+      "win_rate_pct": null,
+      "win_rate_95pct_interval": null,
+      "net_pnl_rupees": 0.0,
+      "return_on_initial_capital_pct": 0.0,
+      "profit_factor": null,
+      "max_drawdown_rupees": 0.0
+    },
+    "later": {
+      "trades": 0,
+      "win_rate_pct": null,
+      "win_rate_95pct_interval": null,
+      "net_pnl_rupees": 0.0,
+      "return_on_initial_capital_pct": 0.0,
+      "profit_factor": null,
+      "max_drawdown_rupees": 0.0
+    },
+    "all": {
+      "trades": 1,
+      "win_rate_pct": 0.0,
+      "win_rate_95pct_interval": [
+        0.0,
+        79.3
+      ],
+      "net_pnl_rupees": -966.51,
+      "return_on_initial_capital_pct": -4.83,
+      "profit_factor": 0.0,
+      "max_drawdown_rupees": -966.51
+    }
+  }
+]

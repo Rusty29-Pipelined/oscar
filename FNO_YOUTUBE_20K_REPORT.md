@@ -37,3 +37,8 @@ Costs: adverse 0.5% premium slippage each side, ₹40 round trip per lot, plus 0
 The code carries indicator history from December for warm-up and uses completed bars; EMA/Supertrend prefix tests confirm future bars do not alter earlier indicators. No parameters were tuned after these runs to produce a winner. No new playbook is enabled for live recommendation or orders.
 
 Reproduce: `python -m oscar.fno_playbooks --spot PATH --options DIR --out OUTPUT --capital 20000 --risk-rupees 2000`. JSON summaries and CSV trade ledgers are under `fno-research/capital20k-risk1000`, `capital20k-risk1500`, and `capital20k-risk2000`. The earlier ₹75,000 diagnostic is not evidence for this account.
+
+
+## Expanded search update · 1 December 2026
+
+[Expanded report](FNO_EXPANDED_REPORT.md) records 72 additional scenarios, 12 profitable historical configurations and the frozen later losses. Earlier negative results apply only to their stated rules. No live edge has been established.

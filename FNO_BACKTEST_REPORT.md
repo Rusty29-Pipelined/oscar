@@ -82,3 +82,8 @@ Machine-readable runs and trade ledgers are adjacent to this report. Reproduce w
 ## ₹20,000 account update · 1 December 2026
 
 See [YouTube playbook report](FNO_YOUTUBE_20K_REPORT.md) for ₹1,000/₹1,500/₹2,000 risk scenarios, exact adaptation choices and trade ledgers. None qualified as a validated profitable setup.
+
+
+## Expanded search update · 1 December 2026
+
+[Expanded report](FNO_EXPANDED_REPORT.md) records 72 additional scenarios, 12 profitable historical configurations and the frozen later losses. Earlier negative results apply only to their stated rules. No live edge has been established.

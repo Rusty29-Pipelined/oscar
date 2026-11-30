@@ -3,10 +3,9 @@ import io
 import csv
 import os
 import json
-from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 import streamlit as st
-from oscar.fno_daily import STRATEGIES, daily_plan, saved_plan, save_once, journal
+from oscar.fno_daily import daily_plan, saved_plan, save_once
 from oscar.models import Candle
 from oscar import retest
 from oscar.fno import fetch_nifty_index, fetch_chain, plan as fno_plan, backtest_index
@@ -125,7 +124,7 @@ elif session.get("login_at"):
 else:
     status_col.info("Not logged in. Click Login with Kite (the login resets when the server restarts or sleeps).")
 
-scan_tab, backtest_tab, fno_tab = st.tabs(["Scan", "Backtest", "NIFTY F&O research"])
+scan_tab, backtest_tab, fno_tab = st.tabs(["Scan", "Backtest", "F&O trade search"])
 
 with scan_tab:
     limit = st.number_input("Stocks to scan (0 = all NSE stocks, ~15 min)", min_value=0, max_value=3000, value=0, step=100)
@@ -240,108 +239,61 @@ with backtest_tab:
 
 
 with fno_tab:
-    st.subheader("NIFTY F&O research")
-    st.warning("Research gate failed: the first real option-premium backtest was negative. This is a read-only experimental planner, not a live trade recommendation. No orders are placed.")
-    st.markdown("### Daily option-buying setup")
-    st.caption("The three saved research strategies are checked together. At most one setup is saved per day. A qualifying trade is not guaranteed every day. No orders are placed.")
-    st.dataframe([{"Saved strategy": x["name"], "Premium SL": f"{x['stop']:.0%}",
-                   "Premium target": f"{x['target']:.0%}", "Strategy loss cap ₹": x["risk"],
-                   "Historical net win %": x["win_rate"], "Backtest trades": x["trades"]}
-                  for x in STRATEGIES], use_container_width=True, hide_index=True)
-    st.caption("Win rates are exploratory Jan–Jun 2026 results. Each finalist lost its one July check trade. The combined daily selection has not been backtested as a portfolio.")
-    capital = st.number_input("Available F&O capital (₹)", min_value=1000, value=20000, step=1000, key="fno_capital_daily")
-    risk_rupees = st.selectbox("Your maximum planned loss per trade (₹)", [1000, 1500, 2000], index=1, key="fno_daily_risk")
-    st.caption("Each strategy keeps its saved loss cap: A ₹1,500; B and EMA ₹1,000. Your setting can reduce that cap. Stops can slip. One lot only; contract size comes from Kite.")
+    st.subheader("Find an option-buying trade")
+    st.caption("Checks the three saved strategies against current NIFTY candles and live option quotes. Manual execution in Kite; experimental setups.")
+    capital = st.number_input("Available capital (₹)", min_value=1000, value=20000, step=1000, key="fno_capital_daily")
+    risk_rupees = st.selectbox("Maximum planned loss (₹)", [1000, 1500, 2000], index=1, key="fno_daily_risk")
     now = datetime.now(IST)
+    storage_ok = True
     try:
         recorded = saved_plan(now.date())
-    except Exception as exc:
+    except Exception:
         recorded = None
-        st.error("Daily journal unavailable; scan is disabled until storage is restored.")
-        st.session_state["fno_storage_error"] = str(exc)
-    if st.button("Find today's option-buying setup", key="fno_daily_scan", disabled="fno_storage_error" in st.session_state):
+        storage_ok = False
+        st.error("Unable to check today's saved trade. Please try again shortly.")
+    if st.button("Search for a suitable trade", key="fno_daily_scan", disabled=not storage_ok, type="primary"):
+        st.session_state.pop("fno_daily_result", None)
         try:
             if recorded:
                 st.session_state["fno_daily_result"] = recorded
             else:
                 require_kite()
-                with st.spinner("Checking NIFTY candles, saved strategies and live option quotes…"):
+                with st.spinner("Checking strategies and current option prices…"):
                     now = datetime.now(IST)
                     if now.weekday() > 4 or not (now.replace(hour=9, minute=30, second=0) <= now <= now.replace(hour=14, minute=30, second=0)):
-                        result = {"status": "NO TRADE", "reason": "Scan on a trading day from 09:30 to 14:30 IST"}
+                        result = {"status": "NO TRADE", "reason": "Search during market hours: 09:30–14:30 IST"}
                     else:
                         spot, bars = fetch_nifty_index(now)
                         chain = fetch_chain(spot, now, strikes_each_side=5)
                         result = daily_plan(bars, chain, spot, now, float(capital), int(risk_rupees))
-                        if result["status"] == "PLAN":
-                            result = save_once(result, now.date())
                     st.session_state["fno_daily_result"] = result
         except Exception as exc:
-            st.error(f"Unable to produce a setup: {exc}")
+            st.error(f"Trade search unavailable: {exc}")
     result = recorded or st.session_state.get("fno_daily_result")
     if result:
         if result["status"] == "NO TRADE":
-            st.info("NO TRADE · " + result["reason"])
-            st.caption("You can scan again after the next five-minute candle closes.")
+            st.info("No suitable trade · " + result["reason"])
+            st.caption("Try again after the next five-minute candle closes.")
         elif result.get("day") == now.date().isoformat():
-            st.success(f"Today's saved research setup · {result['strategy']} · BUY {result['direction']}")
-            st.write(f"**{result['contract']}** · {result['lots']} lot · {result['quantity']} units · expiry {result['expiry']}")
+            expired = datetime.fromisoformat(result["valid_until"]) < now
+            st.markdown(f"### {'Saved trade' if recorded else 'Trade setup'} · BUY {result['direction']}")
+            st.write(f"**{result['contract']}** · {result['quantity']} units ({result['lots']} lot) · expiry {result['expiry']}")
+            st.caption(f"Strategy: {result['strategy']}")
             entry_col, sl_col, target_col = st.columns(3)
             entry_col.metric("Entry limit", f"₹{result['entry_limit']:,.2f}")
-            sl_col.metric("Stop-loss premium", f"₹{result['premium_stop']:,.2f}")
-            target_col.metric("Target premium", f"₹{result['premium_target']:,.2f}")
-            st.write(f"Estimated loss including costs: **₹{result['estimated_loss_with_costs']:,.0f}** · Capital with buffer: **₹{result['capital_required_with_buffer']:,.0f}** · Target net scenario: **₹{result['estimated_target_net']:,.0f}**")
-            st.caption(f"Saved {result['checked_at']} · Signal {result['signal_time']} · Exit by {result['exit_by']} · Entry quote expires {result['valid_until']}")
-            st.warning("This is the one saved setup for today. The displayed quote is a snapshot: after its validity ends, recheck price, spread and risk in Kite. Do not chase the entry. A saved setup is not an executed order or a live validated recommendation.")
-            st.download_button("Download today's setup", json.dumps(result, indent=2), f"oscar-option-setup-{result['day']}.json", "application/json")
-    with st.expander("Saved daily setups"):
-        try:
-            saved_rows = journal()
-            if saved_rows:
-                st.dataframe(saved_rows, use_container_width=True, hide_index=True)
+            sl_col.metric("Stop-loss", f"₹{result['premium_stop']:,.2f}")
+            target_col.metric("Exit target", f"₹{result['premium_target']:,.2f}")
+            st.write(f"**Exit:** target or stop-loss, whichever comes first; close any open position by **{result['exit_by']}**.")
+            st.write(f"Capital required: **₹{result['capital_required_with_buffer']:,.0f}** · Estimated loss with costs: **₹{result['estimated_loss_with_costs']:,.0f}** · Net target scenario: **₹{result['estimated_target_net']:,.0f}**")
+            st.caption(f"Checked {result['checked_at']} · Quote valid until {result['valid_until']}")
+            if expired:
+                st.warning("Entry quote expired. Search again for a fresh setup before entering. A saved trade must be reviewed in Kite; do not repeat the order.")
+            elif not recorded:
+                if st.button("Select this as today's trade", key="fno_select_daily"):
+                    chosen = save_once(result, now.date())
+                    st.session_state["fno_daily_result"] = chosen
+                    st.rerun()
+            if recorded:
+                st.info("Your one trade selection for today is saved. No order has been placed by Oscar.")
             else:
-                st.caption("No qualifying setup has been saved yet.")
-        except Exception:
-            st.caption("Journal storage unavailable.")
-        st.caption("Saved setups survive refreshes on this server. A server redeployment can reset the journal unless persistent storage is configured.")
-    st.markdown("### Historical option-premium backtest")
-    st.caption("Public 1-minute data, 2 Feb–28 Apr 2026; 57 trading days. Historical bid/ask is unavailable. Adverse 0.5% slippage each side and ₹40 round-trip brokerage modeled; other charges excluded.")
-    st.dataframe([
-        {"Capital": "₹75,000", "Risk limit": "0.5%", "Trades": 0, "Net simulated P&L": "₹0"},
-        {"Capital": "₹75,000", "Risk limit": "2.0%", "Trades": 13, "Net simulated P&L": "−₹3,648.33"},
-        {"Capital": "₹1,00,000", "Risk limit": "0.5%", "Trades": 0, "Net simulated P&L": "₹0"},
-        {"Capital": "₹1,00,000", "Risk limit": "2.0%", "Trades": 15, "Net simulated P&L": "−₹3,273.24"},
-    ], use_container_width=True, hide_index=True)
-    st.caption("The tested setup did not achieve the ₹1,500 daily target. Results do not justify live trading. Full methodology and trade ledger are in the source repository's FNO_BACKTEST_REPORT.md.")
-    st.markdown("### Strategy research: option buying only")
-    st.caption("TA-Lib MACD/ADX and Bollinger squeeze filters were tested with the same option stop, target, sizing and cost assumptions. ₹75,000 capital; 2% planned risk limit; ₹1,500 minimum indicative Target 1 gain.")
-    st.dataframe([
-        {"Strategy": "Original breakout", "Jan–Apr 2026": "20 trades · −₹819", "May–Jun 2026": "8 trades · −₹10,258"},
-        {"Strategy": "MACD / ADX", "Jan–Apr 2026": "15 trades · +₹2,085", "May–Jun 2026": "4 trades · −₹5,843"},
-        {"Strategy": "Bollinger squeeze", "Jan–Apr 2026": "4 trades · −₹3,423", "May–Jun 2026": "2 trades · −₹1,452"},
-    ], use_container_width=True, hide_index=True)
-    st.warning("All three variants lost money in the later period. No version is cleared for live option buying.")
-    st.markdown("### YouTube playbook tests · ₹20,000 capital")
-    st.caption("Adaptations of published rules; next-minute option entries, approximate charges and evolving cash. These setups remain historical research only.")
-    research_rows = []
-    for loss_limit in (1000, 1500, 2000):
-        report_path = Path(__file__).parent / f"fno-research/capital20k-risk{loss_limit}/playbook-summary.json"
-        if report_path.exists():
-            report = json.loads(report_path.read_text())
-            for name, periods in report["results"].items():
-                for period, result in periods.items():
-                    research_rows.append({"Strategy": name, "Loss limit ₹": loss_limit,
-                                          "Period": period, "Trades": result["trades"],
-                                          "Win rate %": result["win_rate_pct"],
-                                          "Simulated net ₹": result["net_pnl_rupees"],
-                                          "Drawdown ₹": result["max_drawdown_rupees"]})
-    if research_rows:
-        st.dataframe(research_rows, use_container_width=True, hide_index=True)
-    st.markdown("### Expanded research: profitable historical candidates")
-    st.caption("Selected from 72 exploratory trials, Jan–9 Jun 2026. ₹20,000 per separate account. These are adaptations; the first two share the same entry family. July 1–2 frozen check: one losing trade each. Paper research only.")
-    st.dataframe([
-        {"Candidate": "DD-style momentum A", "Stop / target": "15% / 15%", "Risk cap ₹": 1500, "Trades": 21, "Net win rate %": 71.43, "Simulated net ₹": 8094.24, "Drawdown ₹": 3139.06, "July check ₹": -1231.67},
-        {"Candidate": "DD-style momentum B", "Stop / target": "10% / 10%", "Risk cap ₹": 1000, "Trades": 21, "Net win rate %": 71.43, "Simulated net ₹": 4567.23, "Drawdown ₹": 1461.42, "July check ₹": -857.06},
-        {"Candidate": "EMA 9/21 crossover", "Stop / target": "15% / 30%", "Risk cap ₹": 1000, "Trades": 25, "Net win rate %": 44.0, "Simulated net ₹": 5184.03, "Drawdown ₹": 3767.57, "July check ₹": -966.51},
-    ], use_container_width=True, hide_index=True)
-    st.markdown("[Expanded rules, sources and all trials](https://github.com/Rusty29-Pipelined/oscar/blob/main/FNO_EXPANDED_REPORT.md)")
+                st.caption("Search again to refresh. Selecting a setup locks today's trade choice; execution is manual in Kite. Stops may slip.")

@@ -2,6 +2,8 @@
 import io
 import csv
 import os
+import json
+from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 import streamlit as st
 from oscar.models import Candle
@@ -239,9 +241,10 @@ with backtest_tab:
 with fno_tab:
     st.subheader("NIFTY F&O research")
     st.warning("Research gate failed: the first real option-premium backtest was negative. This is a read-only experimental planner, not a live trade recommendation. No orders are placed.")
-    capital = st.number_input("F&O capital (₹)", min_value=1000, value=75000, step=5000, key="fno_capital")
+    capital = st.number_input("F&O capital (₹)", min_value=1000, value=20000, step=5000, key="fno_capital")
     strategy = st.selectbox("Experimental option-buying rule", ["breakout", "macd_adx", "squeeze"], key="fno_strategy")
-    risk_pct = st.slider("Maximum planned loss (% of capital)", 0.1, 2.0, 0.5, 0.1, key="fno_risk")
+    risk_rupees = st.selectbox("Maximum planned loss per trade (₹)", [1000, 1500, 2000], index=1, key="fno_risk_rupees")
+    risk_pct = 100 * risk_rupees / capital
     goal = st.number_input("Minimum indicative Target 1 gain (₹)", min_value=0, value=1500, step=500, key="fno_goal")
     st.caption(f"At 1.5× risk, the maximum gross Target 1 gain under this risk limit is ₹{1.5 * capital * risk_pct / 100:,.0f}, before costs. No daily income is guaranteed.")
     if st.button("Check experimental setup", key="fno_check"):
@@ -288,3 +291,19 @@ with fno_tab:
         {"Strategy": "Bollinger squeeze", "Jan–Apr 2026": "4 trades · −₹3,423", "May–Jun 2026": "2 trades · −₹1,452"},
     ], use_container_width=True, hide_index=True)
     st.warning("All three variants lost money in the later period. No version is cleared for live option buying.")
+    st.markdown("### YouTube playbook tests · ₹20,000 capital")
+    st.caption("Adaptations of published rules; next-minute option entries, approximate charges and evolving cash. These setups remain historical research only.")
+    research_rows = []
+    for loss_limit in (1000, 1500, 2000):
+        report_path = Path(__file__).parent / f"fno-research/capital20k-risk{loss_limit}/playbook-summary.json"
+        if report_path.exists():
+            report = json.loads(report_path.read_text())
+            for name, periods in report["results"].items():
+                for period, result in periods.items():
+                    research_rows.append({"Strategy": name, "Loss limit ₹": loss_limit,
+                                          "Period": period, "Trades": result["trades"],
+                                          "Win rate %": result["win_rate_pct"],
+                                          "Simulated net ₹": result["net_pnl_rupees"],
+                                          "Drawdown ₹": result["max_drawdown_rupees"]})
+    if research_rows:
+        st.dataframe(research_rows, use_container_width=True, hide_index=True)

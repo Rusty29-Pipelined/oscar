@@ -1,0 +1,101 @@
+{
+  "capital": 20000.0,
+  "risk_rupees": 2000.0,
+  "sizing": "fixed rupee risk cap and evolving available cash",
+  "slippage_each_side_pct": 0.5,
+  "charges": "Rs40 round trip per lot plus 0.2% turnover allowance; approximate, not exact taxes",
+  "counts": {
+    "ema5_alert": {
+      "signals": 214,
+      "missing_or_illiquid": 141,
+      "risk_rejected": 65
+    },
+    "dd_confirmation": {
+      "signals": 93,
+      "missing_or_illiquid": 60,
+      "risk_rejected": 28
+    },
+    "vwap_rsi": {
+      "signals": 2615,
+      "missing_or_illiquid": 1560,
+      "risk_rejected": 9
+    }
+  },
+  "results": {
+    "ema5_alert": {
+      "janapr": {
+        "trades": 7,
+        "win_rate_pct": 14.29,
+        "win_rate_95pct_interval": [
+          2.6,
+          51.3
+        ],
+        "net_pnl_rupees": -5888.94,
+        "return_on_initial_capital_pct": -29.44,
+        "profit_factor": 0.02,
+        "max_drawdown_rupees": -5888.94
+      },
+      "mayjun": {
+        "trades": 1,
+        "win_rate_pct": 0.0,
+        "win_rate_95pct_interval": [
+          0.0,
+          79.3
+        ],
+        "net_pnl_rupees": -1060.36,
+        "return_on_initial_capital_pct": -5.3,
+        "profit_factor": 0.0,
+        "max_drawdown_rupees": -1060.36
+      }
+    },
+    "dd_confirmation": {
+      "janapr": {
+        "trades": 5,
+        "win_rate_pct": 40.0,
+        "win_rate_95pct_interval": [
+          11.8,
+          76.9
+        ],
+        "net_pnl_rupees": -27.26,
+        "return_on_initial_capital_pct": -0.14,
+        "profit_factor": 0.991,
+        "max_drawdown_rupees": -1720.26
+      },
+      "mayjun": {
+        "trades": 0,
+        "win_rate_pct": null,
+        "win_rate_95pct_interval": null,
+        "net_pnl_rupees": 0.0,
+        "return_on_initial_capital_pct": 0.0,
+        "profit_factor": null,
+        "max_drawdown_rupees": 0.0
+      }
+    },
+    "vwap_rsi": {
+      "janapr": {
+        "trades": 10,
+        "win_rate_pct": 10.0,
+        "win_rate_95pct_interval": [
+          1.8,
+          40.4
+        ],
+        "net_pnl_rupees": -9655.22,
+        "return_on_initial_capital_pct": -48.28,
+        "profit_factor": 0.207,
+        "max_drawdown_rupees": -12175.74
+      },
+      "mayjun": {
+        "trades": 1,
+        "win_rate_pct": 0.0,
+        "win_rate_95pct_interval": [
+          0.0,
+          79.3
+        ],
+        "net_pnl_rupees": -1073.41,
+        "return_on_initial_capital_pct": -5.37,
+        "profit_factor": 0.0,
+        "max_drawdown_rupees": -1073.41
+      }
+    }
+  }
+}

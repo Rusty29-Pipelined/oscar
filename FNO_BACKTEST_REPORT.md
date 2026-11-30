@@ -77,3 +77,8 @@ OSCAR added `first5` as a **testable adaptation**, not an exact Quantsapp replic
 This test is also research-only and fails the later-period gate. No claim of a "proven" winning setup is warranted from a video, post, or backtest headline. Reproducing the Reddit trader's combined gap/Williams strategy requires the full exact public specification and comparable historical option quotes; the available summary alone is insufficient. None of these sources authorizes a live signal in OSCAR.
 
 Machine-readable runs and trade ledgers are adjacent to this report. Reproduce with `python -m oscar.fno_historical --spot PATH --options DIR --out reports/run --capital 75000 --risk-pct 2`.
+
+
+## ₹20,000 account update · 1 December 2026
+
+See [YouTube playbook report](FNO_YOUTUBE_20K_REPORT.md) for ₹1,000/₹1,500/₹2,000 risk scenarios, exact adaptation choices and trade ledgers. None qualified as a validated profitable setup.

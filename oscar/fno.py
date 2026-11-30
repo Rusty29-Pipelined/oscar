@@ -155,7 +155,7 @@ def plan(candles, contracts, spot, now=None, capital=75000, max_risk_pct=0.5,
         now = now.replace(tzinfo=IST)
     if not (time(9, 30) <= now.time() <= time(14, 30)):
         return {"status": "NO TRADE", "reason": "Entry window is 09:30–14:30 IST"}
-    if capital <= 0 or not (0 < max_risk_pct <= 2):
+    if capital <= 0 or not (0 < max_risk_pct <= 10):
         return {"status": "NO TRADE", "reason": "Invalid capital or risk limit"}
     if min_target_profit > 1.5 * capital * max_risk_pct / 100:
         return {"status": "NO TRADE", "reason": "Desired T1 gain exceeds 1.5× the allowed risk, before costs"}

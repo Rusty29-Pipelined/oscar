@@ -48,4 +48,19 @@ February–March alone was negative for all three variants. April was positive f
 
 The `fno-research/` directory contains the JSON summaries and CSV trade ledgers for each strategy and period. `train` is February–March; `validate` is April; `janapr` and `mayjun` are the broader robustness periods.
 
+## Published directional option-buying setup: gap and opening-range breakout
+
+I also reviewed [Zerodha Varsity's range-breakout and volume discussion](https://zerodha.com/varsity/chapter/dow-theory-part-2/), its [volume chapter](https://zerodha.com/varsity/chapter/volumes/), [Options Industry Council's long-call](https://www.optionseducation.org/strategies/all-strategies/long-call) and [long-put](https://www.optionseducation.org/strategies/all-strategies/long-put) explanations, and the public [NIFTY ORB backtest repository](https://github.com/rajneesh1997/nifty_backtest). The repository and educational pages are research inputs, **not audited proof of profitable trades**. OSCAR implements a new, explicit hypothesis instead of copying a repo's claimed returns.
+
+`gap_orb` buys **one directional option only**. A CE requires a 0.1–1% gap up, a strong completed five-minute bullish candle closing above the first 15-minute range and prior day's high. A PE is the mirror image. The selected option's last completed minute volume must exceed 1.5 times its previous 20-minute average, with at least 10,000 cumulative contracts and positive OI. Entry is the next option-minute open; option premium stop is 20%, target 30%, with the same sizing and friction stated above. The thresholds are research hypotheses, not thresholds supplied by the cited sources. Only completed bars are used for the signal and volume check. This rule is in the historical runner only; it is **not offered as a live Kite signal** because live relative-volume parity has not been built or verified.
+
+| Period | Trading days | Signals | Filled trades | Net simulated P&L | Win rate |
+|---|---:|---:|---:|---:|---:|
+| Jan–Apr 2026 | 80 | 24 | 3 | **−₹1,055.39** | 33.3% |
+| May–9 Jun 2026 | 21 | 8 | 2 | **−₹2,952.48** | 0% |
+
+The sample is small and loses money in both periods. This setup fails the live-trading gate. Its minute-bar volume check may still overstate real fill quality because the dataset has no bid/ask depth, and statutory costs beyond brokerage are omitted.
+
+Other published ideas such as gap-fill reversals, VWAP, candlestick patterns, and option-chain OI changes require separate prespecified rules and reliable historical data. OSCAR does not treat a list of indicators or an unverified trader claim as a validated strategy.
+
 Machine-readable runs and trade ledgers are adjacent to this report. Reproduce with `python -m oscar.fno_historical --spot PATH --options DIR --out reports/run --capital 75000 --risk-pct 2`.

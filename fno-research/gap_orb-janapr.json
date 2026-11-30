@@ -1,0 +1,23 @@
+{
+  "strategy": "gap_orb",
+  "capital": 75000.0,
+  "risk_pct": 2.0,
+  "lot_size": 65,
+  "min_target_profit": 1500,
+  "slip_pct_each_side": 0.5,
+  "brokerage_round_trip": 40,
+  "period": "2026-01-01 to 2026-04-30",
+  "trading_days": 80,
+  "counts": {
+    "signals": 24,
+    "missing_chain": 0,
+    "missing_entry_bar": 0,
+    "illiquid": 0,
+    "risk_too_small": 21,
+    "filled": 3
+  },
+  "net_pnl_rupees": -1055.39,
+  "win_rate_pct": 33.3,
+  "max_drawdown_rupees": -2905.84,
+  "data_scope": "public 1-minute OHLCV/OI; no historical bid/ask; incomplete option coverage"
+}

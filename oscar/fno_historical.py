@@ -29,7 +29,10 @@ def run(spot_path, option_dir, capital=75000, risk_pct=0.5, lot_size=65,
     five = spot.resample("5min", origin="start_day", label="left", closed="left").agg(
         {"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
     bars = [{"date": t.isoformat(), **{k: float(r[k]) for k in ("open", "high", "low", "close")}}
-            for t, r in five.iterrows() if 9 <= t.hour <= 15]
+            for t, r in five.iterrows() if 9 <= t.hour <= 15 and
+            (strategy != "gap_orb" or
+             (t.hour > 9 or t.hour == 9 and t.minute >= 15) and
+             (t.hour < 15 or t.hour == 15 and t.minute <= 25))]
     options = pd.concat([pd.read_parquet(p) for p in sorted(Path(option_dir).glob("*.parquet"))],
                         ignore_index=True)
     options = options[(options["timestamp"] >= start) &
@@ -90,7 +93,18 @@ def run(spot_path, option_dir, capital=75000, risk_pct=0.5, lot_size=65,
         for _, candidate in available.iterrows():
             if candidate["distance"] > 300:
                 break
-            if candidate["day_volume"] < 10000 or candidate["open_interest"] <= 0:
+            if strategy == "gap_orb":
+                earlier = chain[(chain["expiry"] == expiry_values[0]) &
+                                (chain["option_type"] == setup["side"]) &
+                                (chain["strike"] == candidate["strike"]) &
+                                (chain["timestamp"] < signal_end)].tail(21)
+                if (len(earlier) < 21 or
+                        float(earlier.iloc[-1]["day_volume"]) < 10000 or
+                        float(earlier.iloc[-1]["open_interest"]) <= 0 or
+                        float(earlier.iloc[-1]["volume"]) <
+                        1.5 * float(earlier.iloc[:-1]["volume"].mean())):
+                    continue
+            elif candidate["day_volume"] < 10000 or candidate["open_interest"] <= 0:
                 continue
             candidate_entry = float(candidate["open"]) * (1 + slip_pct / 100)
             if candidate_entry <= 0:
@@ -164,7 +178,7 @@ def main():
     parser.add_argument("--start", default="2026-02-02")
     parser.add_argument("--end", default="2026-04-28")
     parser.add_argument("--min-target-profit", type=float, default=1500)
-    parser.add_argument("--strategy", choices=["breakout", "macd_adx", "squeeze"], default="breakout")
+    parser.add_argument("--strategy", choices=["breakout", "macd_adx", "squeeze", "gap_orb"], default="breakout")
     args = parser.parse_args()
     trades, summary = run(args.spot, args.options, args.capital, args.risk_pct,
                           start=args.start, end=args.end,

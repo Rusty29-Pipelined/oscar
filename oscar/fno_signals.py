@@ -6,13 +6,16 @@ from __future__ import annotations
 
 import numpy as np
 import talib
+from datetime import datetime
 
 from .fno import signal as base_breakout
 
 
 def signal(candles, strategy="breakout"):
-    if strategy not in {"breakout", "macd_adx", "squeeze"}:
+    if strategy not in {"breakout", "macd_adx", "squeeze", "gap_orb"}:
         raise ValueError("Unknown option-buying strategy")
+    if strategy == "gap_orb":
+        return gap_orb(candles)
     setup = base_breakout(candles)
     if strategy == "breakout" or not setup.get("side"):
         return setup
@@ -38,3 +41,44 @@ def signal(candles, strategy="breakout"):
     if (closes[-1] <= upper[-1] if direction == 1 else closes[-1] >= lower[-1]):
         return {"side": None, "reason": "Price did not break the Bollinger band"}
     return setup
+
+
+def gap_orb(candles):
+    """Directional gap plus 15-minute opening-range break, on completed bars."""
+    if len(candles) < 55:
+        return {"side": None, "reason": "Need prior-session candles"}
+    last = candles[-1]
+    stamp = datetime.fromisoformat(str(last["date"]).replace("Z", "+00:00"))
+    if not (stamp.hour == 9 and stamp.minute >= 30 or stamp.hour in (10, 11) and
+            (stamp.hour < 11 or stamp.minute <= 25)):
+        return {"side": None, "reason": "Outside morning opening-range window"}
+    day = str(last["date"])[:10]
+    today = [c for c in candles if str(c["date"])[:10] == day]
+    prior = [c for c in candles if str(c["date"])[:10] < day]
+    if len(today) < 4 or not prior:
+        return {"side": None, "reason": "Opening range or previous close unavailable"}
+    previous_day = str(prior[-1]["date"])[:10]
+    previous = [c for c in prior if str(c["date"])[:10] == previous_day]
+    prev_close = float(previous[-1]["close"])
+    gap = (float(today[0]["open"]) / prev_close - 1) * 100
+    opening = today[:3]
+    range_high = max(float(c["high"]) for c in opening)
+    range_low = min(float(c["low"]) for c in opening)
+    close = float(last["close"])
+    high, low, opened = (float(last[k]) for k in ("high", "low", "open"))
+    candle_range = high - low
+    if candle_range <= 0 or abs(close - opened) < .55 * candle_range:
+        return {"side": None, "reason": "Breakout candle lacks body strength"}
+    if .1 <= gap <= 1.0 and close > range_high and close > max(float(c["high"]) for c in previous):
+        side, stop, direction = "CE", range_low, 1
+    elif -1.0 <= gap <= -.1 and close < range_low and close < min(float(c["low"]) for c in previous):
+        side, stop, direction = "PE", range_high, -1
+    else:
+        return {"side": None, "reason": "No gap-aligned opening-range and previous-day break"}
+    risk = direction * (close - stop)
+    if risk <= 0 or risk > .0075 * close:
+        return {"side": None, "reason": "Opening-range stop too wide"}
+    return {"side": side, "entry": close, "stop": stop,
+            "target_1": close + direction * 1.5 * risk,
+            "target_2": close + direction * 2 * risk,
+            "risk_points": risk, "signal_time": last["date"]}

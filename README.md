@@ -96,3 +96,9 @@ The first real option-premium backtest **failed**: see
 trade ledgers. The planner is not approved for live trading or a daily-income
 claim. The historical backtest uses a CC-BY-NC-4.0 public dataset and does not
 redistribute its raw data.
+
+## Daily option-buying research setup
+
+The NIFTY F&O tab saves momentum A (15% SL / 15% target, ₹1,500 cap), momentum B (10% / 10%, ₹1,000 cap), and EMA9/21 (15% / 30%, ₹1,000 cap). The daily scan checks the latest completed five-minute NIFTY candle and fresh Kite option depth, then uses that fixed priority to propose one lot within available cash and the lower of the user's and strategy's loss cap. No orders are sent. This combined selector is experimental and has not been validated as a combined strategy.
+
+A qualifying setup is saved atomically once per IST calendar date. No-trade scans do not consume the daily slot. The quote expires after one minute; saved setups never imply execution. The journal defaults to `.oscar-data/fno-daily.sqlite3`. Set `OSCAR_FNO_JOURNAL` to a path on a persistent volume to retain daily locks across container replacements; Render ephemeral storage otherwise resets on redeployment. The UI reports that limitation. Live market data must be tested with a valid Kite session during market hours before claiming end-to-end readiness.

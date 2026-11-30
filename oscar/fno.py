@@ -50,7 +50,10 @@ def fetch_chain(spot, now=None, strikes_each_side=3):
     contracts = nifty_contracts(raw, now.date())
     if not contracts:
         raise RuntimeError("No current NIFTY option contracts in Kite NFO instruments")
-    expiry = min(c["expiry"] for c in contracts)
+    future = [c for c in contracts if c["expiry"] > now.date()]
+    if not future:
+        raise RuntimeError("No non-expiry-day NIFTY option contracts available")
+    expiry = min(c["expiry"] for c in future)
     current = [c for c in contracts if c["expiry"] == expiry]
     strikes = sorted({c["strike"] for c in current}, key=lambda s: abs(s - spot))[:2 * strikes_each_side + 1]
     selected = [c for c in current if c["strike"] in strikes]

@@ -55,7 +55,16 @@ def watch_setup(candles,contracts,spot,now=None,capital=20000,risk_limit=1500):
 
 def alert_wav():
     buffer=io.BytesIO();rate=16000
+    # Three distinct chimes, with short fades to avoid clicks. Peak stays
+    # below full scale; actual listening volume follows the user's device.
+    frames=[]
+    for frequency in (880,1100,1320):
+        length=int(rate*.45)
+        for i in range(length):
+            envelope=min(1.,i/(rate*.015),(length-1-i)/(rate*.06))
+            frames.append(struct.pack('<h',int(15000*envelope*math.sin(2*math.pi*frequency*i/rate))))
+        frames.extend([b'\x00\x00']*int(rate*.12))
     with wave.open(buffer,'wb') as sound:
         sound.setnchannels(1);sound.setsampwidth(2);sound.setframerate(rate)
-        sound.writeframes(b''.join(struct.pack('<h',int(6500*math.sin(2*math.pi*880*i/rate))) for i in range(rate//2)))
+        sound.writeframes(b''.join(frames))
     return buffer.getvalue()

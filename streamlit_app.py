@@ -2,14 +2,10 @@
 import io
 import csv
 import os
-import json
 from datetime import date, datetime, timedelta, timezone
 import streamlit as st
-from oscar.fno_watch import scan_slot, watch_setup, alert_wav
-from oscar.fno_daily import daily_plan, saved_plan, save_once
 from oscar.models import Candle
 from oscar import retest
-from oscar.fno import fetch_nifty_index, fetch_chain, plan as fno_plan, backtest_index
 from oscar.sources import kite_equity_instruments, kite_candles, kite_login_url, kite_exchange_request_token
 
 st.set_page_config(page_title="OSCAR · Research desk", page_icon="◈", layout="wide")
@@ -125,7 +121,7 @@ elif session.get("login_at"):
 else:
     status_col.info("Not logged in. Click Login with Kite (the login resets when the server restarts or sleeps).")
 
-scan_tab, backtest_tab, fno_tab = st.tabs(["Scan", "Backtest", "F&O trade search"])
+scan_tab, backtest_tab = st.tabs(["Scan", "Backtest"])
 
 with scan_tab:
     limit = st.number_input("Stocks to scan (0 = all NSE stocks, ~15 min)", min_value=0, max_value=3000, value=0, step=100)
@@ -237,112 +233,3 @@ with backtest_tab:
         if result["skipped"]:
             with st.expander(f"Skipped for data problems · {len(result['skipped'])}"):
                 st.write("\n".join(result["skipped"]))
-
-
-with fno_tab:
-    st.subheader("Find an option-buying trade")
-    st.caption("Checks the three saved strategies against current NIFTY candles and live option quotes. Manual execution in Kite; experimental setups.")
-    capital = st.number_input("Available capital (₹)", min_value=1000, value=20000, step=1000, key="fno_capital_daily")
-    risk_rupees = st.selectbox("Maximum planned loss (₹)", [1000, 1500, 2000], index=1, key="fno_daily_risk")
-    watch_enabled = st.toggle("Watch automatically and alert me", key="fno_watch_enabled")
-    sound_enabled = st.checkbox("Play a sound when a setup qualifies", value=True, key="fno_sound")
-    st.caption("You can work on other things while this tab stays open. Watch mode stops if the tab/session disconnects; it does not monitor with Oscar closed. Browsers may block sound until you interact with the page.")
-    if st.button("Test alert sound", key="fno_test_sound"):
-        st.audio(alert_wav(), format="audio/wav", autoplay=True)
-
-    @st.fragment(run_every="15s" if watch_enabled else None)
-    def render_fno_watch():
-        now = datetime.now(IST)
-        storage_ok = True
-        try:
-            recorded = saved_plan(now.date())
-        except Exception:
-            recorded = None
-            storage_ok = False
-            st.error("Unable to check today's saved trade. Please try again shortly.")
-        manual_scan = st.button("Search now", key="fno_daily_scan", disabled=not storage_ok, type="primary")
-        slot = scan_slot(now)
-        scan_key = (slot, float(capital), int(risk_rupees))
-        kite_connected = bool(os.environ.get("KITE_API_KEY") and os.environ.get("KITE_ACCESS_TOKEN"))
-        auto_due = watch_enabled and storage_ok and kite_connected and slot is not None and st.session_state.get("fno_auto_slot") != scan_key and not recorded
-        if watch_enabled:
-            if recorded:
-                st.info("Today's trade is selected. Automatic search is stopped for today.")
-            elif not kite_connected:
-                st.info("Watch mode is waiting for Kite. Use Login with Kite above to connect.")
-            elif slot is None:
-                st.info("Watch mode is on. Waiting for 09:30–14:30 IST on a trading day.")
-            else:
-                st.caption("Watching automatically · checks each completed five-minute candle. Keep this Oscar tab open and connected.")
-        if manual_scan or auto_due:
-            st.session_state.pop("fno_watch_error", None)
-            st.session_state["fno_auto_slot"] = scan_key
-            st.session_state.pop("fno_daily_result", None)
-            st.session_state.pop("fno_watch_setup", None)
-            try:
-                if recorded:
-                    st.session_state["fno_daily_result"] = recorded
-                else:
-                    require_kite()
-                    with st.spinner("Checking strategies and current option prices…"):
-                        now = datetime.now(IST)
-                        if now.weekday() > 4 or not (now.replace(hour=9, minute=30, second=0) <= now <= now.replace(hour=14, minute=30, second=0)):
-                            result = {"status": "NO TRADE", "reason": "Search during market hours: 09:30–14:30 IST"}
-                        else:
-                            spot, bars = fetch_nifty_index(now)
-                            chain = fetch_chain(spot, now, strikes_each_side=5)
-                            result = daily_plan(bars, chain, spot, now, float(capital), int(risk_rupees))
-                            st.session_state["fno_watch_setup"] = watch_setup(bars, chain, spot, now, float(capital), int(risk_rupees))
-                        st.session_state["fno_last_check"] = now.strftime("%H:%M:%S IST")
-                        if result["status"] == "PLAN":
-                            alert_key = (result["day"], result["contract"], result["strategy_id"])
-                            alerted = st.session_state.setdefault("fno_alerted", set())
-                            if alert_key not in alerted:
-                                alerted.add(alert_key)
-                                st.toast(f"Option setup ready: {result['contract']} · Entry ₹{result['entry_limit']}", icon="🔔")
-                                if sound_enabled:
-                                    st.audio(alert_wav(), format="audio/wav", autoplay=True)
-                        st.session_state["fno_daily_result"] = result
-            except Exception as exc:
-                st.session_state["fno_watch_error"] = f"Trade search unavailable: {exc}"
-        if st.session_state.get("fno_watch_error"):
-            st.error(st.session_state["fno_watch_error"])
-        if st.session_state.get("fno_last_check"):
-            st.caption("Last check: " + st.session_state["fno_last_check"])
-        result = recorded or st.session_state.get("fno_daily_result")
-        if result:
-            if result["status"] == "NO TRADE":
-                st.info("No suitable trade · " + result["reason"])
-                if not watch_enabled:
-                    st.caption("Enable watch mode to check future candles automatically.")
-                preview = st.session_state.get("fno_watch_setup")
-                if preview and datetime.fromisoformat(preview["trigger_valid_until"]) >= now and preview["day"] == now.date().isoformat():
-                    st.markdown("### Conditional watch · wait for confirmation")
-                    st.write(f"If the **next five-minute NIFTY candle closes {preview['trigger_direction']} {preview['index_trigger']:,.2f}**, Oscar will recheck **{preview['contract']}** ({preview['direction']}, strike {preview['strike']:,.0f}, expiry {preview['expiry']}).")
-                    st.write(f"Option ask now: **₹{preview['entry_limit']:.2f}** · Maximum premium allowed by this budget: **₹{preview['max_option_premium']:.2f}**.")
-                    st.caption(f"Condition expires {preview['trigger_valid_until']}. The option price and SL/target will be recalculated after confirmation. This is a watch condition, not an entry order or a prediction.")
-            elif result.get("day") == now.date().isoformat():
-                expired = datetime.fromisoformat(result["valid_until"]) < now
-                st.markdown(f"### {'Saved trade' if recorded else 'Trade setup'} · BUY {result['direction']}")
-                st.write(f"**{result['contract']}** · {result['quantity']} units ({result['lots']} lot) · expiry {result['expiry']}")
-                st.caption(f"Strategy: {result['strategy']}")
-                entry_col, sl_col, target_col = st.columns(3)
-                entry_col.metric("Entry limit", f"₹{result['entry_limit']:,.2f}")
-                sl_col.metric("Stop-loss", f"₹{result['premium_stop']:,.2f}")
-                target_col.metric("Exit target", f"₹{result['premium_target']:,.2f}")
-                st.write(f"**Exit:** target or stop-loss, whichever comes first; close any open position by **{result['exit_by']}**.")
-                st.write(f"Capital required: **₹{result['capital_required_with_buffer']:,.0f}** · Estimated loss with costs: **₹{result['estimated_loss_with_costs']:,.0f}** · Net target scenario: **₹{result['estimated_target_net']:,.0f}**")
-                st.caption(f"Checked {result['checked_at']} · Quote valid until {result['valid_until']}")
-                if expired:
-                    st.warning("Entry quote expired. Search again for a fresh setup before entering. A saved trade must be reviewed in Kite; do not repeat the order.")
-                elif not recorded:
-                    if st.button("Select this as today's trade", key="fno_select_daily"):
-                        chosen = save_once(result, now.date())
-                        st.session_state["fno_daily_result"] = chosen
-                        st.rerun()
-                if recorded:
-                    st.info("Your one trade selection for today is saved. No order has been placed by Oscar.")
-                else:
-                    st.caption("Search again to refresh. Selecting a setup locks today's trade choice; execution is manual in Kite. Stops may slip.")
-
-    render_fno_watch()

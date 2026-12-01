@@ -102,3 +102,11 @@ redistribute its raw data.
 The NIFTY F&O tab saves momentum A (15% SL / 15% target, ₹1,500 cap), momentum B (10% / 10%, ₹1,000 cap), and EMA9/21 (15% / 30%, ₹1,000 cap). The daily scan checks the latest completed five-minute NIFTY candle and fresh Kite option depth, then uses that fixed priority to propose one lot within available cash and the lower of the user's and strategy's loss cap. No orders are sent. This combined selector is experimental and has not been validated as a combined strategy.
 
 A qualifying setup is saved atomically once per IST calendar date. No-trade scans do not consume the daily slot. The quote expires after one minute; saved setups never imply execution. The journal defaults to `.oscar-data/fno-daily.sqlite3`. Set `OSCAR_FNO_JOURNAL` to a path on a persistent volume to retain daily locks across container replacements; Render ephemeral storage otherwise resets on redeployment. The UI reports that limitation. Live market data must be tested with a valid Kite session during market hours before claiming end-to-end readiness.
+
+### Watch mode and conditional entry levels
+
+Enable **Watch automatically and alert me** in F&O trade search and leave the tab/session connected. A Streamlit fragment checks its clock every 15 seconds, with one market-data scan per completed five-minute bar (10-second settling buffer), 09:30–14:30 IST. No repeated data requests within the same candle unless the user manually searches or changes the budget. Selecting today's setup stops automatic searching for the day. This is session-based monitoring, not a background service with the browser closed.
+
+A qualifying plan creates a toast and optional sound, deduplicated per day/contract/strategy. Test the alert sound once; browser autoplay policies may suppress it. No message is sent outside Oscar.
+
+When an EMA candidate fits the budget but is not confirmed, the conditional watch card solves the exact next-close equality of EMA9 and EMA21, displays the required NIFTY close direction, a current option quote and the maximum premium allowed by that strategy's cap. It expires at the next bar close. It is not a prediction: confirmation and current option prices must be checked again before entry. Momentum filters still require their completed-bar confirmations; no fixed future premium is fabricated from NIFTY levels.

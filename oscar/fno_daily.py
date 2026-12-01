@@ -106,6 +106,10 @@ def daily_plan(candles,contracts,spot,now=None,capital=20000,risk_limit=1500):
         return {'status':'NO TRADE','reason':'NIFTY moved more than 0.2% from the signal; wait for a fresh candle'}
     if not found:
         return {'status':'NO TRADE','reason':'No saved strategy qualifies on the latest completed candle'}
+    return quote_plan(found,context,contracts,spot,now,capital,risk_limit)
+
+
+def quote_plan(found,context,contracts,spot,now,capital,risk_limit):
     expiry=sorted({c['expiry'] for c in contracts if 0<(c['expiry']-now.date()).days<=8})
     if not expiry:
         return {'status':'NO TRADE','reason':'No eligible non-expiry-day weekly option'}

@@ -110,3 +110,9 @@ Enable **Watch automatically and alert me** in F&O trade search and leave the ta
 A qualifying plan creates a toast and optional sound, deduplicated per day/contract/strategy. Test the alert sound once; browser autoplay policies may suppress it. No message is sent outside Oscar.
 
 When an EMA candidate fits the budget but is not confirmed, the conditional watch card solves the exact next-close equality of EMA9 and EMA21, displays the required NIFTY close direction, a current option quote and the maximum premium allowed by that strategy's cap. It expires at the next bar close. It is not a prediction: confirmation and current option prices must be checked again before entry. Momentum filters still require their completed-bar confirmations; no fixed future premium is fabricated from NIFTY levels.
+
+## Momentum, early breakout, and per-stock audit
+
+Run Scan now checks the original breakout/retest rule plus experimental Momentum and Early breakout families on completed daily bars. Every scanned symbol has three audit rows with pass/fail details, including data/history errors. Partial alphabetic scans are labeled. A conditional watch row is not a buy signal.
+
+Results can be downloaded with the full audit and are atomically saved in `.oscar-data/scans`; `OSCAR_SCAN_DIR` can point to a persistent volume. Backtest lets you select a family and transfer stocks from the latest scan. [Rules, actual backtests and screenshot comparison](MOMENTUM_BACKTEST_REPORT.md) disclose the negative later-period results and coverage limits. [Acceptance evidence](MOMENTUM_ACCEPTANCE.md) distinguishes real-data replay from live Kite verification.

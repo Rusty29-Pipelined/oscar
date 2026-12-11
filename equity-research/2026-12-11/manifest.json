@@ -1,0 +1,479 @@
+[
+  {
+    "symbol": "ADANIENT",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "66218017346cd1c4bffaefbda8d216e8b0f4638ab5cf77299258da147ddf74bc",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "ADANIPORTS",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "6da44ba6bd317f26669794fe2b3fd8966aecd2f45c4730643b31933a80536e1b",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "APOLLOHOSP",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "00ee851a7e0ee00dc98d10aaea779bbfc93714b068015b19fc1e51b13ae822a5",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "ASIANPAINT",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "ed19d2b29d475ddf29222a74bee9f61655c12b0ee1283c07196348a7b34c35d6",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "AXISBANK",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "195bf9617b19287786589bce551cce8d59d3013412b07fe3471c062759c50f42",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BAJAJ-AUTO",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "b0d556f38a07dcc8d56ed317b9b09146c6415af38c90e6330153240f0ab09fc6",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BAJAJFINSV",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "5ce456fd8bcf09073eada27fbd9873ea1b978df31f7ce52b5cea09add6a92a1f",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BAJFINANCE",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "d2639164daea093b465b2d93feaeccae187c523313fe36b0bdbe9e1eceda8cdc",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BANKBARODA",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "56fd725fc18cb086413da4c286404120b70cc42a9459bc0594e1cd2a911c946e",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BEL",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "90d23c50806338a5b5a06373e386e6e96993f90d88d8db94e5d145f9cac1d798",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BHARTIARTL",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "4a4cf29e09b2f58097081a1bc36698c3be726ee7bae0d65dda80134a42852b0c",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "BRITANNIA",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "89ff03966bcbdb5e233d568fbd6be6776ed928ad795a93fea689594d67e73bb3",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "CIPLA",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "04fcb510477c8b4a8310530195b1a82d5539ee7cfed342543f7414aaafe1761a",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "COALINDIA",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "4f249cb414b6ab259a2bf1c7430be3d87def56db170a27c1e8c9bcad97edd13d",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "DIVISLAB",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "0e1b18316be598bae28aa000b9295f50448ecdd3fe0ba568c3b76fb4791f8bf3",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "DRREDDY",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "944bfc739f12f867cc6ed80371d528853b8b67250d7f3ed5b113c132d85c5a86",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "EICHERMOT",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "2ac91a187d76e4c2cc0f49be8856a055ddeda7a6efb5744b4f0c9f7b876d8f81",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "GRASIM",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "f7561e7eabc067ab0d0175f2f66f98b8124704b850badb19fd03df56946f5807",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "HCLTECH",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "bbb0d0b19a7244c37d46060299683cd1708c4a8fe74e36acccfcf7c67b3fe7d1",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "HDFCBANK",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "64f612a1bbdf3ba5d59962c2d1cefacba2c0c37cd6d02fd7833ddd61f94a7461",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "HDFCLIFE",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "6da4aa99d49e22754d62613c3830713428b2e57f15ffd9b1c266d1a30c2ab9d7",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "HEROMOTOCO",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "7dd05985abc66817c1927fcac4f4e555c0da680263d35fa8eab31cda0fdce9dd",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "HINDALCO",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "ff0b2420cdcff024d004ff17a50b6e10c43f6513d1ceaca20be524c56f89136d",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "HINDUNILVR",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "fcca4f5e66f990f594389fb88c7a45fe9676bbe8cbfb6c979e80f8c3dc483b80",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "ICICIBANK",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "b00296b2f84f04d6c3ab9c2b5f5c92525f8812f1cb032bcd8878a25deb9407e1",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "INDHOTEL",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "183b74d12a267e7c20ee02ea535de47223402d3f75f3d04aa1880f3f9a668a65",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "INDIGO",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "144f4f8f4920841080f2114dcde8e3662aab25d21a36a45fd15fd48047cceb94",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "INFY",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "e620230c240c0ad2d6d8ac6ad815fcf0ae20bd809bdabcc1d775d0bdf90566ac",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "ITC",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "dc302baea8a424244190a088a86da2fafb4c7f2683308d656fbe8776cb0395d0",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "JSWSTEEL",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "1c564739777b8549d4b1e008aa84cd34515d2540d4f0dfba3e14b97fe8c01558",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "KOTAKBANK",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "16d9c5717c047b380a27cbc0230ee3724bd9986d963b8dd4c0729271737b2d2f",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "LT",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "143206073aff0a5f8703a966674ad222082f277d716950c8490274c214715a9d",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "M&M",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "cb7f493c3509abe7e74ef329f5e377edf581fdb1c536702e9ac9ab0443692491",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "MARUTI",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "e87dc8b4f945a639cff95cf60e35e38fa4eae4888f432ec6a3a7b20d466718e6",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "MAXHEALTH",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "329ed55193d46161f08acfbf6ae004215806e635a95b524512ac7ab723b694ae",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "NESTLEIND",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "a08759e67cb01281944e1a75ec760fb64ac5f77769d9ac0593c87d1c4f07fd06",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "NTPC",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "0daf3e5a9aaff216cfd7927a60e33474fcbdf9846ca6b803408c1d39d8430877",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "ONGC",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "8c0cde6647f7cd351dc17dbebe71a5123fd594e769fc23dfb1e3e301effe5b72",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "POWERGRID",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "6468f266fb20a92f822141f3736521d6446a336895f97186d03a8dd251909765",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "RELIANCE",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "36ffa18ed3eb766bd180fb27352f588a4da537229e3639109e63e7c43290c19d",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "SBILIFE",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "b7d58656acd04ed9447eaec482b3a9df000c3fa5401bad9516404790aaa7715b",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "SBIN",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "6c8bafe0b3eee0b548ad3014cee9510e2390fd37123945437e870bfac7825200",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "SHRIRAMFIN",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "15868636dbfeafc3638c0fa00f1c95f1d8232c7554ca59de0325a0f1a48c3e09",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "SUNPHARMA",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "61ead05b9284496816db14cdbfaa75b2a761c06942268b23761f1e34dcbe2d52",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "TATACONSUM",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "f5e64808f809eeaa4b78fb7bca09ad2f545c365d76bf704519253d3a2f6042b7",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "TATASTEEL",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "1abcd0374d3b6f91c8405207c80dd9d838236e5229c5ab5c755eddd8b708d00e",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "TCS",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "952f349abe9e154a845f85097f23e9a05c65e240087736034b3f377c9a755dac",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "TECHM",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "e277ab0f3bfb51689aab6ec0d216dbd9bdb0b9df68e4dfd991716cc786cb6a22",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "TITAN",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "3b6b771300091aa85154219a90fcbaa5058defd55f86a010f57a0902677134d1",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "TMCV",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "61b417feced961a93a056b279c6607f483be45d1276f36d4123e9298c559b478",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2025-11-12",
+    "last_date": "2026-12-11",
+    "bars": 268
+  },
+  {
+    "symbol": "TRENT",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "93f3ebaec4c4eace81e2e865da26495cd8f7777473cb350e0ca9b9e26adadcc8",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "ULTRACEMCO",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "87b9f53037a3e153d5e5a472413b590fc528dfe54731fc18720006c9b7092370",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  },
+  {
+    "symbol": "WIPRO",
+    "source": "Yahoo chart OHLCV; final 2026-12-11 candle replaced by NSE UDiFF EQ",
+    "raw_sha256": "bc9614d6aaadad4a8544a333a1744a9f37b36ef202a1dda838052a05f6f94cab",
+    "dropped_incomplete_rows": 1,
+    "first_date": "2021-12-13",
+    "last_date": "2026-12-11",
+    "bars": 1236
+  }
+]

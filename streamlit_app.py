@@ -6,6 +6,9 @@ from datetime import date, datetime, timedelta, timezone
 import streamlit as st
 from oscar.models import Candle
 from oscar import retest
+from oscar.equity_scans import FAMILIES, completed, scan_all, backtest as equity_backtest
+from oscar.scan_store import save_scan
+import json
 from oscar.sources import kite_equity_instruments, kite_candles, kite_login_url, kite_exchange_request_token
 
 st.set_page_config(page_title="OSCAR · Research desk", page_icon="◈", layout="wide")
@@ -111,7 +114,7 @@ if request_token:
         st.error(str(exc))
 
 st.title("OSCAR")
-st.caption("Breakout-retest swing scanner · NSE daily · research only, no orders")
+st.caption("Momentum, early breakout and retest · completed NSE daily candles · research only, no orders")
 login_col, status_col = st.columns([1, 4])
 login_col.link_button("Login with Kite", kite_login_url())
 if session.get("login_at") and datetime.now(IST) < kite_expiry(session["login_at"]):
@@ -125,30 +128,41 @@ scan_tab, backtest_tab = st.tabs(["Scan", "Backtest"])
 
 with scan_tab:
     limit = st.number_input("Stocks to scan (0 = all NSE stocks, ~15 min)", min_value=0, max_value=3000, value=0, step=100)
+    specific = st.text_input("Specific stocks (optional, comma-separated)", placeholder="Leave blank for the NSE universe; e.g. BAJAJ-AUTO,M&M,HDFCBANK")
     if st.button("Run scan", type="primary"):
         try:
             require_kite()
             instruments = load_kite_instruments()
-            symbols = sorted(instruments)[:int(limit)] if limit else sorted(instruments)
-            nifty = candles(NIFTY_50_TOKEN, "NIFTY 50", 500)
+            requested = sorted({s.strip().upper() for s in specific.split(",") if s.strip()})
+            missing_symbols = [s for s in requested if s not in instruments]
+            symbols = [s for s in requested if s in instruments] if requested else (sorted(instruments)[:int(limit)] if limit else sorted(instruments))
+            if not symbols: raise RuntimeError("None of the requested symbols were found in Kite's NSE equity universe")
+            nifty = completed(candles(NIFTY_50_TOKEN, "NIFTY 50", 500))
+            if not nifty: raise RuntimeError("No completed NIFTY daily candles")
             regime = retest.market_regime(nifty)
-            rows, ready, skipped = [], [], []
-
+            rows, audits, skipped = [], [], []
+            for symbol in missing_symbols:
+                audits.extend({"symbol": symbol, "strategy": f, "status": "NOT IN UNIVERSE", "as_of": "",
+                               "reason": "Symbol not found in Kite NSE equity instruments; no strategy evaluation", "passed_checks": "", "checks": []} for f in FAMILIES)
+            as_of = retest.day(nifty[-1])
             def check(symbol, series):
-                problem = retest.data_problem(series[-300:])
-                if problem:
-                    skipped.append(f"{symbol}: {problem}")
-                elif len(series) >= 251:
-                    hit = retest.scan(symbol, series, regime)
-                    if hit:
-                        rows.append(hit)
-                    else:
-                        near = retest.ready(symbol, series)
-                        if near:
-                            ready.append(near)
+                series = completed(series)
+                hits, reasons = scan_all(symbol, series, as_of=as_of)
+                rows.extend(hits)
+                audits.extend(reasons)
             missed = fetch_all(symbols, instruments, 500, "Scanning", check)
-            st.session_state["scan"] = {"rows": rows, "missed": missed, "ready": sorted(ready, key=lambda r: r["pct_away"]), "skipped": skipped, "market_ok": regime.get(retest.day(nifty[-1]), False),
-                                        "as_of": retest.day(nifty[-1]), "count": len(symbols)}
+            for message in missed:
+                symbol = message.split(":", 1)[0]
+                audits.extend({"symbol": symbol, "strategy": f, "status": "DATA ERROR", "as_of": "",
+                               "reason": message, "passed_checks": "", "checks": []} for f in FAMILIES)
+            result = {"rows": rows, "audit": audits, "missed": missed, "skipped": skipped,
+                      "as_of": as_of, "count": len(symbols), "partial_universe": bool(limit) and not requested, "specific_symbols": requested,
+                      "strategies": list(FAMILIES)}
+            try:
+                result["saved_path"] = save_scan(result)
+            except OSError as exc:
+                result["save_error"] = str(exc)
+            st.session_state["scan"] = result
         except Exception as exc:
             st.session_state.pop("scan", None)
             st.error(f"Scan failed: {exc}")
@@ -158,37 +172,54 @@ with scan_tab:
         st.caption(f"Data as of {result['as_of']} · {result['count']} stocks scanned")
         if result.get("missed"):
             st.warning(f"{len(result['missed'])} stock(s) could not be fetched even after retries and were not checked: " + " | ".join(result["missed"]))
-        buys = [r for r in result["rows"] if r["action"].startswith("BUY")]
-        watch = [r for r in result["rows"] if r["action"] == "WATCH"]
-        cols = ["symbol", "entry", "stop_loss", "stop_pct", "target_1", "target_2", "target_3", "t1_pct", "breakout_date"]
-        st.subheader(f"Buy at next open · {len(buys)}")
+        if result.get("partial_universe"):
+            st.warning("Partial scan: only the first requested stocks alphabetically were checked. Set stocks to 0 to scan the full universe.")
+        if result.get("specific_symbols"):
+            st.caption("Requested symbol scan: " + ", ".join(result["specific_symbols"]))
+        if result.get("save_error"):
+            st.warning("Server snapshot could not be saved. Download the results below.")
+        st.caption("Momentum and Early breakout are experimental: their later-period backtests were negative. Selection is a rule match, not a validated profit forecast.")
+        chosen = st.multiselect("Show strategies", list(FAMILIES), default=list(FAMILIES))
+        visible = [r for r in result["rows"] if r.get("strategy") in chosen]
+        buys = [r for r in visible if r["action"].startswith("BUY")]
+        watch = [r for r in visible if r["action"] == "WATCH"]
+        st.subheader(f"Next-open setups · {len(buys)}")
         if buys:
-            st.dataframe([{k: r[k] for k in cols} for r in buys], use_container_width=True, hide_index=True)
-            st.caption("Entry shown at today's close. Stop is the base low, max 10%. Targets are the next chart resistance levels (prior swing highs, else measured moves). Sell a third at each target, move the stop to entry after T-1, close the rest after 40 sessions.")
+            cols = ("symbol", "strategy", "signal_date", "entry", "stop_loss", "stop_pct", "target_1", "target_2", "target_3", "selection_reason")
+            st.dataframe([{k: r.get(k) for k in cols} for r in buys], use_container_width=True, hide_index=True)
+            st.caption("Entry reference is the completed session's close. Recheck next open: skip gaps over 3% or invalid stops. New momentum/early-breakout rules sell thirds at 1.5R, 2.5R, 3.5R; move stop to entry after T1; maximum 20 sessions. Retest retains its original targets and 40-session hold.")
         else:
-            st.write("None today.")
-        st.subheader(f"Watchlist (broke out, waiting for retest) · {len(watch)}")
+            st.write("No qualifying next-open setups.")
+        st.subheader(f"Conditional watch · {len(watch)}")
         if watch:
-            st.dataframe([{"symbol": r["symbol"], "buy_zone": r["buy_zone"], "stop_loss": r["stop_loss"], "target_1": r["target_1"], "target_2": r["target_2"], "target_3": r["target_3"], "last_close": r["last_close"], "breakout_date": r["breakout_date"]} for r in watch],
-                         use_container_width=True, hide_index=True)
+            cols = ("symbol", "strategy", "last_close", "buy_above", "buy_zone", "condition", "selection_reason")
+            st.dataframe([{k: r.get(k) for k in cols} for r in watch], use_container_width=True, hide_index=True)
+            st.caption("Watch rows are conditional, not buy signals. A price touch alone does not confirm a daily breakout.")
+        st.subheader("Why each stock passed or failed")
+        search = st.text_input("Find stock in audit", placeholder="e.g. BAJAJ-AUTO, M&M, HDFCBANK").strip().upper()
+        audit = [a for a in result.get("audit", []) if a["strategy"] in chosen and (not search or search in a["symbol"])]
+        if audit:
+            st.dataframe([{k: a.get(k, "") for k in ("symbol", "strategy", "status", "as_of", "reason", "passed_checks")} for a in audit], use_container_width=True, hide_index=True)
         else:
-            st.write("None today.")
-        near = result.get("ready", [])
-        st.subheader(f"Ready to break out (within 5% of the 60-day high) · {len(near)}")
-        if near:
-            st.dataframe([{k: r[k] for k in ("symbol", "last_close", "buy_above", "pct_away", "stop_loss", "stop_pct", "target_1", "target_2", "target_3")} for r in near],
-                         use_container_width=True, hide_index=True)
-            st.caption("Heads-up list, not a buy signal. A stock moves to the Watchlist when it closes above buy_above on 1.5x volume, then to Buy on the retest.")
-        else:
-            st.write("None today.")
+            st.write("No matching audit rows. A symbol outside the scanned universe was not checked.")
+        st.download_button("Download complete scan and explanations", json.dumps(result, indent=2), "oscar-scan-audit.json", "application/json")
+        if result.get("audit"):
+            st.download_button("Download audit CSV", csv_bytes([{k: v for k, v in a.items() if k != "checks"} for a in result["audit"]]), "oscar-audit.csv", "text/csv")
         if result["rows"]:
-            st.download_button("Download scan CSV", csv_bytes(result["rows"]), "oscar-scan.csv", "text/csv")
-        if result["skipped"]:
-            with st.expander(f"Skipped for data problems · {len(result['skipped'])}"):
-                st.write("\n".join(result["skipped"]))
+            st.download_button("Download setup CSV", csv_bytes(result["rows"]), "oscar-scan.csv", "text/csv")
+        st.caption("Snapshots are retained on this server; deployments can reset storage unless a persistent scan directory is configured.")
 
 with backtest_tab:
-    bt_symbols = st.text_area("Stocks (comma-separated)", value=NIFTY_50, height=90)
+    if "bt_symbols" not in st.session_state:
+        st.session_state["bt_symbols"] = NIFTY_50
+    if st.button("Use stocks from latest scan", key="bt_use_scan"):
+        scan_symbols = sorted({r["symbol"] for r in st.session_state.get("scan", {}).get("rows", [])})
+        if scan_symbols:
+            st.session_state["bt_symbols"] = ",".join(scan_symbols)
+        else:
+            st.info("Run a scan with selected or watch stocks first.")
+    bt_symbols = st.text_area("Stocks (comma-separated)", key="bt_symbols", height=90)
+    bt_family = st.selectbox("Strategy to backtest", list(FAMILIES))
     bt_years = st.slider("Years of history", 3, 7, 7)
     if st.button("Run backtest", type="primary"):
         try:
@@ -203,15 +234,16 @@ with backtest_tab:
             trades, skipped = [], []
 
             def test(symbol, series):
-                problem = retest.data_problem(series)
+                series = completed(series)
+                problem = retest.data_problem(series) if bt_family == "Breakout retest" else None
                 if problem:
                     skipped.append(f"{symbol}: {problem}")
                 else:
-                    trades.extend(retest.backtest(symbol, series, regime))
+                    trades.extend(dict(t, strategy=bt_family) for t in equity_backtest(symbol, series, bt_family))
             missed = fetch_all(symbols, instruments, days, "Backtesting", test)
             skipped += [f"{m} (not fetched)" for m in missed]
             st.session_state["backtest"] = {"trades": trades, "summary": retest.summarize(trades), "skipped": skipped,
-                                            "count": len(symbols) - len(skipped), "years": bt_years}
+                                            "count": len(symbols) - len(skipped), "years": bt_years, "strategy": bt_family}
         except Exception as exc:
             st.session_state.pop("backtest", None)
             st.error(f"Backtest failed: {exc}")
@@ -222,7 +254,7 @@ with backtest_tab:
         if not s:
             st.warning("No trades for these stocks and period.")
         else:
-            st.caption(f"{result['count']} stocks · last {result['years']} years · costs 0.2% per side included")
+            st.caption(f"{result.get('strategy', 'Breakout retest')} · {result['count']} stocks · last {result['years']} years · costs 0.2% per side included")
             a, b, c, d = st.columns(4)
             a.metric("Win rate", f"{s['win_rate']}%", f"{s['trades']} trades", delta_color="off")
             b.metric("Average per trade", f"{s['avg_return']:+.2f}%")
